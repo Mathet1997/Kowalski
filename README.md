@@ -1,55 +1,77 @@
-Kowalski Tablet
+# Kowalski
 
-A client-side Minecraft 1.20.1 (Forge 47.x) mod. It adds one item that opens a screen full of icons. Clicking an icon sends a chat command — exactly as if you had typed it yourself. You add and edit the icons in game.
+A server-side assistant for a private Star Technology server (Minecraft 1.20.1,
+Forge). It is a KubeJS script plus a small shell watcher. It answers questions
+about the factory: what's built, what's missing, where a machine stands.
 
-Built for a private Star Technology server, so we wouldn't have to type /kowalski ... over and over.
+It lives on the server only — players install nothing. This repo exists for two
+reasons: so the people playing here can read what it does before agreeing to it,
+and so anyone else can run their own Kowalski. See [SETUP.md](SETUP.md).
 
-(Polish version: README.pl.md)
+Companion client mod: [kowalski-tablet](../kowalski-tablet) — optional, and has
+its own README.
 
-Why you're reading this
+## The short version
 
-Because someone sent you a jar and you are right not to drop it into your client on faith. You don't have to trust anyone — everything below lets you check for yourself. The mod is 623 lines of Java across 7 files. That's an hour of reading, not a week.
+- **It does not read chat.** Not one chat hook in the whole script.
+- **It only answers commands you type**, and the ones that matter are limited
+  to a single player name.
+- **The bridge to Claude is off by default.** Until someone turns it on, nothing
+  leaves the server at all.
+- **When it is on, the factory export goes to Anthropic.** That part is real and
+  is why the switch exists.
 
-What this mod does NOT do
+## Check it yourself
 
-Every line below can be verified with a single grep:
+| Claim | How to check |
+|---|---|
+| doesn't read chat | `grep -n "ChatEvent" server_scripts/kowalski.js` → empty |
+| only hooks commands and a tick | `grep -n "^ServerEvents\|^ItemEvents" server_scripts/kowalski.js` → 5 hits |
+| personal commands are name-gated | `server_scripts/kowalski.js`, `KW_MOI` near line 1034 |
+| bridge starts disabled | `KW_MOST = false`, near line 1039 |
+| nothing is sent while disabled | `kwZapytaj` refuses before writing anything |
+| Claude may only read, never write | `watcher/kowalski-watcher.sh`: `--allowed-tools "Read,Grep,Glob"` |
 
-Doesn't do	How to check
-no network connections	grep -rn "URL|Socket|InetAddress|http" src/main/java/ → empty
-doesn't spawn processes	grep -rn "Runtime|ProcessBuilder|exec(" src/main/java/ → empty
-doesn't read your files	the only path in the code is config/kowalskitablet.json
-doesn't collect data	it has nothing to send it with — see the first row
-holds no API key	the key lives server-side; the mod doesn't know it exists
-What it does
+## What leaves the server, and when
 
-Three things, all visible in the source:
+Only after someone runs `/kowalski most wl`, and only when a question is asked.
 
-Reads and writes one file — config/kowalskitablet.json, your own icons. Konfiguracja.java:52 is the path, lines 63-75 are the entire file I/O.
-Draws a screen — TabletScreen.java, an ordinary Forge GUI.
-Sends chat commands — two places in the whole codebase: TabletScreen.java:225 and TabletAskScreen.java:47, both through player.connection.sendCommand(...). That is the same path as typing a command on your keyboard. The mod cannot do anything you couldn't do yourself.
+What goes out:
 
-Commands come from your config, not from the code — if you put /help in an icon, it sends /help.
+- the question itself
+- `stan.json` — the factory export: machines, coordinates, AE2 networks,
+  tank contents, quest progress, team name
+- the notes Kowalski has written for himself
 
-Build it yourself instead of trusting the jar
+What does **not** go out: chat logs, player IPs, accounts, anything typed by
+anyone other than the person asking.
 
-The safest route: don't use the jar you were sent.
+The export describes a base several people built. That is a shared thing, so the
+switch is off until someone decides otherwise, and every flip is written to the
+server log as `KOWALSKI | most WL` / `WYL`.
 
-git clone <repo url>
-cd kowalski-tablet
-./gradlew build
+    /kowalski most        # current state
+    /kowalski most wl     # enable, deliberately
+    /kowalski most wyl    # disable
 
-The jar lands in build/libs/. Requires JDK 17.
+## The watcher
 
-What's inside the jar
+`watcher/kowalski-watcher.sh` waits for a question file, runs the Claude CLI
+over a folder of notes, and writes the answer back. Two things worth knowing:
 
-Open it with any zip tool. You'll find compiled classes under pl/kowalski/tablet/, 31 PNG icons at 64x64, two translation files and mods.toml. Nothing else.
+- it runs with `--allowed-tools "Read,Grep,Glob"` — read-only. It cannot write
+  files or run commands, by construction.
+- it has a daily cap (`LIMIT_DZIEN`) so it can't run away.
 
-Installing
+The API credentials live here, on the server, in the watcher process. They are
+never in the client mod and never in the script.
 
-Drop the jar into mods/. It is client-side — the server doesn't need it. The item is called "Kowalski Tablet" and sits in the tools tab. Right-click opens the screen, right-click an icon edits it, drag moves it.
+## Running your own
 
-The commands your icons send still have to exist on the server. Without the Kowalski server script the mod will simply send a command the server doesn't recognise.
+See [SETUP.md](SETUP.md). The script works on its own; the exporter and the
+Claude bridge are separate, optional pieces. No credentials ship with this repo
+— the bridge stays off until you supply your own account and turn it on.
 
-Licence
+## Licence
 
-MIT — do what you like with it.
+MIT.
