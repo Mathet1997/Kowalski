@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="kowalskitablet"
+version="${mod_version}"
+displayName="Tablet Kowalskiego"
+# Mod dziala tylko po stronie klienta - serwer go nie potrzebuje
+# i nie sprawdza jego obecnosci przy logowaniu.
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Reczny tablet do rozmowy z Kowalskim: ikony odpalaja jego komendy,
+a okno pokazuje stan fabryki.
+'''
+
+[[dependencies.kowalskitablet]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.kowalskitablet]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

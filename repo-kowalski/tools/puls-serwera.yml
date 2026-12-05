@@ -1,0 +1,98 @@
+# Czujnik zycia serwera StarTech - dziala NA GITHUBIE, nie na serwerze.
+#
+# Sens: watchdog !export wypycha stan.json mniej wiecej co godzine. Jesli
+# przestanie, cos jest nie tak - najczesciej zerwane lacze, rzadziej stop
+# serwera albo samego watchdoga. Zaden z nich nie jest w stanie o sobie
+# donisc, a przy zerwanym laczu zadne powiadomienie z domu nie wyjdzie.
+#
+# Czujnik siedzi poza domem, wiec przezyje brak pradu, zawieszony system
+# i odciety internet. Zglasza przez Issue, o ktorym GitHub przysyla maila.
+#
+# Plik kladzie sie w repo star_tech_flush jako:
+#   .github/workflows/puls-serwera.yml
+
+name: puls-serwera
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sprawdz:
+    runs-on: ubuntu-latest
+    env:
+      PROG_MINUT: '150'
+      ETYKIETA: serwer-stoi
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Policz wiek ostatniego eksportu
+        id: wiek
+        run: |
+          python3 -c "
+          import json, datetime, os
+          at = json.load(open('stan.json'))['exported_at']
+          t = datetime.datetime.fromisoformat(at)
+          teraz = datetime.datetime.now(datetime.timezone.utc)
+          minut = int((teraz - t).total_seconds() // 60)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('at=%s\nmin=%d\n' % (at, minut))
+          print('Ostatni eksport: %s  (sprzed %d min)' % (at, minut))
+          "
+
+      - name: Zglos albo odwolaj
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AT: ${{ steps.wiek.outputs.at }}
+          MIN: ${{ steps.wiek.outputs.min }}
+        run: |
+          set -euo pipefail
+
+          # Etykieta musi istniec, inaczej `gh issue create --label` sie wywala.
+          # Zakladam ja sam przy pierwszym uruchomieniu, zeby nie trzeba bylo
+          # niczego klikac w interfejsie.
+          gh label create "$ETYKIETA" \
+            --color B60205 \
+            --description "Brak swiezego eksportu - serwer albo lacze" \
+            2>/dev/null || true
+
+          OTWARTE=$(gh issue list --label "$ETYKIETA" --state open --json number --jq '.[0].number // empty')
+
+          if [ "$MIN" -gt "$PROG_MINUT" ]; then
+            if [ -n "$OTWARTE" ]; then
+              echo "Juz zgloszone w #$OTWARTE, nie dubluje."
+              exit 0
+            fi
+            GODZ=$(( MIN / 60 ))
+            {
+              echo "Ostatni eksport: \`$AT\` - sprzed **$MIN minut** (prog: $PROG_MINUT)."
+              echo
+              echo "Eksport leci co godzine. Przerwa tej dlugosci znaczy jedno z trzech,"
+              echo "w kolejnosci od najbardziej prawdopodobnego:"
+              echo
+              echo "1. **zerwane lacze** - serwer i gra moga chodzic dalej, tylko push nie wychodzi"
+              echo "2. stoi serwer Minecrafta albo cala maszyna"
+              echo "3. stoi sama usluga \`claudemc-export\`, a serwer dziala"
+              echo
+              echo "Tego czujnika NIE da sie uzyc do rozroznienia miedzy nimi - widzi tylko cisze."
+              echo "Po powrocie sprawdz uptime maszyny: jesli serwer tykal przez cala przerwe,"
+              echo "to bylo lacze. Jesli wstal swiezo, to byl stop i maszyny moga byc zamrozone"
+              echo "w polowie receptury (patrz /kowalski)."
+              echo
+              echo "Issue zamknie sie samo, gdy pojawi sie swiezy eksport."
+            } > /tmp/tresc.md
+            gh issue create --title "Serwer milczy od $GODZ h" --label "$ETYKIETA" --body-file /tmp/tresc.md
+            echo "Zgloszone."
+          else
+            if [ -n "$OTWARTE" ]; then
+              gh issue close "$OTWARTE" --comment "Eksport wrocil: \`$AT\` (sprzed $MIN min). Serwer zyje."
+              echo "Odwolane, zamknieto #$OTWARTE."
+            else
+              echo "Wszystko w porzadku. Eksport sprzed $MIN min."
+            fi
+          fi

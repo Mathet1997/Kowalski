@@ -1,0 +1,22 @@
+{
+ "_opis": "Wiedza Kowalskiego. Edytuj recznie albo komenda /kowalski zapamietaj.",
+ "miejsca": {},
+ "zasady": [
+  {
+   "gdy": "idle",
+   "mowi": "bezczynna z pelnym wyjsciem to odpoczynek, nie awaria"
+  },
+  {
+   "gdy": "suspend",
+   "mowi": "sprawdz, czy to nie Twoja wlasna pokrywa wylaczajaca"
+  }
+ ],
+ "pomijaj": [
+  "create:",
+  "createaddition:"
+ ],
+ "progi": {
+  "stoiPoTykach": 6000,
+  "znacznikTyki": 600
+ }
+}
