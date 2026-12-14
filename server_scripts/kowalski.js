@@ -246,12 +246,12 @@ function kwZapamietaj(source, bp, opis) {
     var w = kwWczytaj()
     if (w === null) { kwPisz(out, 'Nie moge odczytac ' + KW_PLIK_WIEDZY); kwKoniec(source, out); return 1 }
     var m = kwPole(w, 'miejsca')
-    if (m === null) { kwPisz(out, 'Brak sekcji miejsca w pliku.'); kwKoniec(source, out); return 1 }
+    if (m === null) { kwPisz(out, kwT('Brak sekcji miejsca w pliku.')); kwKoniec(source, out); return 1 }
     // Komendy Minecrafta ida x y z, nasze klucze x/z/y. Mowimy wprost,
     // co zrozumielismy, zeby zamiana nie przeszla niezauwazona.
     if (bp.getY() < -64 || bp.getY() > 320) {
         kwPisz(out, 'y=' + bp.getY() + ' jest poza swiatem. Komenda idzie x y z,')
-        kwPisz(out, 'klucz w pliku x/z/y. Nie zapisuje - sprawdz kolejnosc.')
+        kwPisz(out, kwT('klucz w pliku x/z/y. Nie zapisuje - sprawdz kolejnosc.'))
         kwKoniec(source, out); return 1
     }
     try {
@@ -270,7 +270,7 @@ function kwZapomnij(source, bp) {
     var klucz = kwKluczMiejsca(bp)
     var w = kwWczytaj()
     var m = kwPole(w, 'miejsca')
-    if (m === null) { kwPisz(out, 'Brak sekcji miejsca.'); kwKoniec(source, out); return 1 }
+    if (m === null) { kwPisz(out, kwT('Brak sekcji miejsca.')); kwKoniec(source, out); return 1 }
     try {
         delete m[klucz]
         JsonIO.write(KW_PLIK_WIEDZY, w)
@@ -283,15 +283,15 @@ function kwZapomnij(source, bp) {
 function kwCoWiesz(source) {
     var out = []
     var m = kwPole(kwWczytaj(), 'miejsca')
-    if (m === null) { kwPisz(out, 'Nic nie wiem - brak pliku albo sekcji miejsca.'); kwKoniec(source, out); return 1 }
+    if (m === null) { kwPisz(out, kwT('Nic nie wiem - brak pliku albo sekcji miejsca.')); kwKoniec(source, out); return 1 }
     var n = 0
     for (var k in m) {
         var o = kwPole(m[k], 'opis'), z = kwPole(m[k], 'zrodlo')
         kwPisz(out, '  ' + k + '  ' + (o || '') + (z ? '  [' + z + ']' : ''))
         n++
-        if (n >= 20) { kwPisz(out, '  ... i wiecej, zajrzyj do pliku'); break }
+        if (n >= 20) { kwPisz(out, kwT('  ... i wiecej, zajrzyj do pliku')); break }
     }
-    if (n === 0) kwPisz(out, 'Plik jest pusty.')
+    if (n === 0) kwPisz(out, kwT('Plik jest pusty.'))
     kwKoniec(source, out)
     return 1
 }
@@ -365,7 +365,7 @@ function kwPokaz(source, nr, dalej) {
     var out = []
     var server = source.server
     var siec = kwSiec(server.overworld(), kwPos(KW_KOTWICA[0], KW_KOTWICA[1], KW_KOTWICA[2]))
-    if (siec === null) { kwPisz(out, 'Nie widze sieci spod kotwicy.'); kwKoniec(source, out); return 1 }
+    if (siec === null) { kwPisz(out, kwT('Nie widze sieci spod kotwicy.')); kwKoniec(source, out); return 1 }
     var svc = siec.getCraftingService()
     var cpus = kwCpus(svc)
     nr = nr - 1
@@ -381,7 +381,7 @@ function kwPokaz(source, nr, dalej) {
     for (var i = 0; i < poz.length; i++) {
         if (poz[i].czeka > 0 && poz[i].wtoku === 0) kand.push(poz[i])
     }
-    if (kand.length === 0) { kwPisz(out, 'Nic nie czeka na tym CPU.'); kwKoniec(source, out); return 1 }
+    if (kand.length === 0) { kwPisz(out, kwT('Nic nie czeka na tym CPU.')); kwKoniec(source, out); return 1 }
     kand.sort(function (a, b) { return b.czeka - a.czeka })
 
     // Powtorzone wywolanie dla tego samego CPU przesuwa sie na kolejna
@@ -480,7 +480,7 @@ function kwBlokery(out, poz, svc, limit) {
     for (var i = 0; i < poz.length; i++) {
         if (poz[i].czeka > 0 && poz[i].wtoku === 0) kand.push(poz[i])
     }
-    if (kand.length === 0) { kwPisz(out, '     (nic nie czeka)'); return }
+    if (kand.length === 0) { kwPisz(out, kwT('     (nic nie czeka)')); return }
     kand.sort(function (a, b) { return b.czeka - a.czeka })
 
     // Brak patternu to jedyna rzecz, ktora trzeba zobaczyc od razu - reszta
@@ -853,8 +853,8 @@ function kwChodz(source) {
     var out = []
     var g = null
     try { g = source.player } catch (e) { }
-    if (g === null) { kwPisz(out, 'Zawolac mnie mozesz tylko z gry.'); kwKoniec(source, out); return 1 }
-    if (KW.poz === null) { kwPisz(out, 'Nie mam ciala. /kowalski cialo'); kwKoniec(source, out); return 1 }
+    if (g === null) { kwPisz(out, kwT('Zawolac mnie mozesz tylko z gry.')); kwKoniec(source, out); return 1 }
+    if (KW.poz === null) { kwPisz(out, kwT('Nie mam ciala. /kowalski cialo')); kwKoniec(source, out); return 1 }
     if (KW_CIALO === 'taterzen') {
         // Taterzens ma wlasny tryb podazania - chodzi na nogach, omija
         // przeszkody i wyglada lepiej niz skakanie teleportem.
@@ -862,21 +862,21 @@ function kwChodz(source) {
         KW.trasa = null
         kwKomenda(source.server, 'data merge entity @e[tag=' + KW_TAG + ',limit=1] {NoGravity:0b}')
         kwFollow(source.server, 'UUID')
-        kwPisz(out, 'Ide za toba. Zostawic: /kowalski wroc')
+        kwPisz(out, kwT('Ide za toba. Zostawic: /kowalski wroc'))
         kwKoniec(source, out)
         return 1
     }
     kwLec(source.server, { x: Math.floor(g.x) + 0.5, y: Math.floor(g.y), z: Math.floor(g.z) + 0.5 })
-    kwPisz(out, 'Juz lece.')
+    kwPisz(out, kwT('Juz lece.'))
     kwKoniec(source, out)
     return 1
 }
 
 function kwIdzDoProblemu(source) {
     var out = []
-    if (KW.poz === null) { kwPisz(out, 'Nie mam ciala. /kowalski cialo'); kwKoniec(source, out); return 1 }
+    if (KW.poz === null) { kwPisz(out, kwT('Nie mam ciala. /kowalski cialo')); kwKoniec(source, out); return 1 }
     if (KW.problem === null) {
-        kwPisz(out, 'Nie wiem o zadnej blokadzie. Nic nie stoi albo nie znam jej miejsca.')
+        kwPisz(out, kwT('Nie wiem o zadnej blokadzie. Nic nie stoi albo nie znam jej miejsca.'))
         kwKoniec(source, out); return 1
     }
     kwLec(source.server, { x: KW.problem.x + 0.5, y: KW.problem.y, z: KW.problem.z + 0.5 })
@@ -888,10 +888,10 @@ function kwIdzDoProblemu(source) {
 function kwWroc(source) {
     var out = []
     if (KW.poz === null || KW.posterunek === null) {
-        kwPisz(out, 'Nie mam dokad wracac.'); kwKoniec(source, out); return 1
+        kwPisz(out, kwT('Nie mam dokad wracac.')); kwKoniec(source, out); return 1
     }
     kwLec(source.server, { x: KW.posterunek.x, y: KW.posterunek.y, z: KW.posterunek.z })
-    kwPisz(out, 'Wracam na posterunek.')
+    kwPisz(out, kwT('Wracam na posterunek.'))
     kwKoniec(source, out)
     return 1
 }
@@ -928,7 +928,7 @@ function kwPostaw(source) {
     var gracz = null
     try { gracz = source.player } catch (e) { }
     if (gracz === null) {
-        kwPisz(out, 'Ciało stawiam tylko z gry - musisz gdzies stac.')
+        kwPisz(out, kwT('Ciało stawiam tylko z gry - musisz gdzies stac.'))
         kwKoniec(source, out); return 1
     }
     var server = source.server
@@ -938,7 +938,7 @@ function kwPostaw(source) {
     if (KW_CIALO === 'taterzen') {
         var nick = kwNick(gracz)
         if (nick === '') {
-            kwPisz(out, 'Nie umiem odczytac twojego nicku - przestaw KW_CIALO na stojak.')
+            kwPisz(out, kwT('Nie umiem odczytac twojego nicku - przestaw KW_CIALO na stojak.'))
             kwKoniec(source, out); return 1
         }
         // /npc create wymaga gracza jako zrodla (getPlayerOrException), a skrypt
@@ -946,7 +946,7 @@ function kwPostaw(source) {
         // do edycji dla tego gracza, wiec kolejne /npc edit ... trafiaja w niego.
         var zrob = kwKomenda(server, 'execute as ' + nick + ' at @s run npc create ' + KW_IMIE)
         if (!zrob) {
-            kwPisz(out, 'npc create nie przeszlo - czy Taterzens jest na SERWERZE?')
+            kwPisz(out, kwT('npc create nie przeszlo - czy Taterzens jest na SERWERZE?'))
             kwKoniec(source, out); return 1
         }
         kwKomenda(server, 'tag @e[type=' + KW_TYP_NPC + ',sort=nearest,limit=1] add ' + KW_TAG)
@@ -965,8 +965,8 @@ function kwPostaw(source) {
         KW.posterunek = { x: x + 0.5, y: y, z: z + 0.5 }
         KW.trasa = null
         kwPisz(out, 'Stoje na ' + x + ' / ' + z + ' y' + y + '.')
-        if (KW_SKIN === '') kwPisz(out, 'Skore ustaw: /npc edit skin <nick gracza>.')
-        kwPisz(out, 'Zabrac: /kowalski cialo usun')
+        if (KW_SKIN === '') kwPisz(out, kwT('Skore ustaw: /npc edit skin <nick gracza>.'))
+        kwPisz(out, kwT('Zabrac: /kowalski cialo usun'))
         kwKoniec(source, out)
         return 1
     }
@@ -992,10 +992,10 @@ function kwPostaw(source) {
     }
     if (ok) {
         kwPisz(out, 'Stoje na ' + x + ' / ' + z + ' y' + y + '.')
-        if (KW_GLOWA === '') kwPisz(out, 'Glowe zaloz sam albo wklej teksture do KW_GLOWA.')
-        kwPisz(out, 'Zabrac: /kowalski cialo usun')
+        if (KW_GLOWA === '') kwPisz(out, kwT('Glowe zaloz sam albo wklej teksture do KW_GLOWA.'))
+        kwPisz(out, kwT('Zabrac: /kowalski cialo usun'))
     } else {
-        kwPisz(out, 'Nie udalo sie postawic - szczegoly w latest.log.')
+        kwPisz(out, kwT('Nie udalo sie postawic - szczegoly w latest.log.'))
     }
     kwKoniec(source, out)
     return 1
@@ -1004,8 +1004,8 @@ function kwPostaw(source) {
 function kwZaloz(source) {
     var out = []
     if (KW_GLOWA === '') {
-        kwPisz(out, 'Nie mam tekstury. Wklej base64 do KW_GLOWA na gorze kowalski.js.')
-        kwPisz(out, 'Albo wez glowe do reki i kliknij prawym w stojak - slot jest wolny.')
+        kwPisz(out, kwT('Nie mam tekstury. Wklej base64 do KW_GLOWA na gorze kowalski.js.'))
+        kwPisz(out, kwT('Albo wez glowe do reki i kliknij prawym w stojak - slot jest wolny.'))
         kwKoniec(source, out); return 1
     }
     var nbt = '{SkullOwner:{Id:[I;1,1,1,1],Properties:{textures:[{Value:"' + KW_GLOWA + '"}]}}}'
@@ -1021,7 +1021,7 @@ function kwZabierz(source) {
     kwKomenda(source.server, 'kill @e[tag=' + KW_TAG + ']')
     KW_OSTATNIA_NAZWA = ''
     KW.poz = null; KW.posterunek = null; KW.trasa = null
-    kwPisz(out, 'Zabrane.')
+    kwPisz(out, kwT('Zabrane.'))
     kwKoniec(source, out)
     return 1
 }
@@ -1035,6 +1035,28 @@ function kwZabierz(source) {
 // zeby dodanie gracza nie wymagalo grzebania w skrypcie:
 //   config/kowalski/dostep.json  ->  {"gracze": ["amnezjanin", "ktostam"]}
 // Po edycji wystarczy /reload. Gdy pliku nie ma, zostaje lista ponizej.
+// Tlumaczenia. Kluczem jest polski tekst, wiec kod zostaje czytelny,
+// a brak tlumaczenia po prostu zostawia polski - nigdy pusty czat.
+// Plik: config/kowalski/jezyk.json, np. {"Nie pytam.": "Not asking."}
+// Szablony biora argumenty przez {0}, {1}...
+var KW_PLIK_JEZYK = 'config/kowalski/jezyk.json'
+var KW_JEZYK = null
+try {
+    var jz = JsonIO.read(KW_PLIK_JEZYK)
+    if (jz !== null && jz !== undefined) KW_JEZYK = jz
+} catch (e) { }
+
+function kwT(tekst) {
+    var wynik = '' + tekst
+    try {
+        if (KW_JEZYK !== null && KW_JEZYK[wynik]) wynik = '' + KW_JEZYK[wynik]
+    } catch (e) { }
+    for (var i = 1; i < arguments.length; i++) {
+        wynik = wynik.split('{' + (i - 1) + '}').join('' + arguments[i])
+    }
+    return wynik
+}
+
 var KW_PLIK_DOSTEP = 'config/kowalski/dostep.json'
 var KW_MOI = ['amnezjanin']
 try {
@@ -1236,7 +1258,7 @@ function kwSpij(source, minut) {
     var out = []
     if (minut <= 0) {
         KW.spiDo = 0
-        kwPisz(out, 'Dobranoc. Notuje dalej, nie odzywam sie. /kowalski wstawaj')
+        kwPisz(out, kwT('Dobranoc. Notuje dalej, nie odzywam sie. /kowalski wstawaj'))
     } else {
         KW.spiDo = (teraz >= 0) ? teraz + minut * 1200 : 0
         kwPisz(out, 'Dobranoc na ' + minut + ' min. Notuje i obudze sie sam.')
@@ -1249,7 +1271,7 @@ function kwWstawaj(source) {
     KW.spiDo = -1
     var out = []
     if (KW.przegapione.length === 0) {
-        kwPisz(out, 'Juz nie spie. Nic sie nie dzialo.')
+        kwPisz(out, kwT('Juz nie spie. Nic sie nie dzialo.'))
     } else {
         kwPisz(out, 'Juz nie spie. W tym czasie (' + KW.przegapione.length + '):')
         for (var i = 0; i < KW.przegapione.length; i++) kwPisz(out, '  ' + KW.przegapione[i])
@@ -1263,8 +1285,8 @@ function kwAutomat(source, wl) {
     var out = []
     if (wl === null) KW.tylkoGracza = !KW.tylkoGracza       // bez argumentu: przelacz
     else KW.tylkoGracza = !wl
-    if (KW.tylkoGracza) kwPisz(out, 'Automatyki nie pilnuje. Tylko to, co zamowisz sam.')
-    else kwPisz(out, 'Pilnuje wszystkiego, lacznie z automatyka. Moze byc gadatliwy.')
+    if (KW.tylkoGracza) kwPisz(out, kwT('Automatyki nie pilnuje. Tylko to, co zamowisz sam.'))
+    else kwPisz(out, kwT('Pilnuje wszystkiego, lacznie z automatyka. Moze byc gadatliwy.'))
     KW.znane = {}    // czysty start, zeby nie wysypal zaleglosci naraz
     kwKoniec(source, out)
     return 1
@@ -1296,16 +1318,16 @@ function kwGlowna(source, nrCpu, pos) {
     var grid = kwSiec(level, p)
     if (grid === null) {
         kwPisz(out, 'Nie dosiegam sieci z ' + p.getX() + '/' + p.getY() + '/' + p.getZ() + '.')
-        kwPisz(out, 'Podaj inny blok AE2: /kowalski <nr cpu> <x> <y> <z>')
+        kwPisz(out, kwT('Podaj inny blok AE2: /kowalski <nr cpu> <x> <y> <z>'))
         kwKoniec(source, out); return
     }
     var svc = null
     try { svc = grid.getCraftingService() } catch (e) { }
-    if (svc === null) { kwPisz(out, 'Ta siec nie ma uslugi craftingu.'); kwKoniec(source, out); return }
+    if (svc === null) { kwPisz(out, kwT('Ta siec nie ma uslugi craftingu.')); kwKoniec(source, out); return }
 
     var cpus = kwCpus(svc)
     var teraz = kwTeraz()
-    if (teraz < 0) kwPisz(out, '(nie dosiegam licznika AE2 - czas bez ruchu nieznany)')
+    if (teraz < 0) kwPisz(out, kwT('(nie dosiegam licznika AE2 - czas bez ruchu nieznany)'))
 
     if (nrCpu >= 0) { kwSzczegoly(out, cpus, nrCpu, teraz, svc); kwKoniec(source, out); return }
 
@@ -1330,8 +1352,8 @@ function kwGlowna(source, nrCpu, pos) {
         (kwSpi(teraz) ? '  [SPIE]' : '') +
         (KW.tylkoGracza ? '  [tylko gracz]' : '') + ' ===')
     for (var n = 0; n < linie.length; n++) kwPisz(out, linie[n])
-    if (zajetych === 0) kwPisz(out, 'Nic nie jest w toku.')
-    else kwPisz(out, 'Szczegoly: /kowalski <nr>')
+    if (zajetych === 0) kwPisz(out, kwT('Nic nie jest w toku.'))
+    else kwPisz(out, kwT('Szczegoly: /kowalski <nr>'))
     kwKoniec(source, out)
 }
 
@@ -1346,10 +1368,10 @@ function kwSzczegoly(out, cpus, nr, teraz, svc) {
         for (var i = 0; i < cpus.length; i++) {
             if (cpus[i].isBusy()) zajete.push(i + 1)
         }
-        if (zajete.length === 0) kwPisz(out, 'Zadne zlecenie nie jest w toku.')
+        if (zajete.length === 0) kwPisz(out, kwT('Zadne zlecenie nie jest w toku.'))
         else {
             kwPisz(out, 'W robocie: ' + zajete.join(', ') + '  (moje numery, nie z GUI AE2)')
-            kwPisz(out, 'Rozpiska wszystkich: /kowalski')
+            kwPisz(out, kwT('Rozpiska wszystkich: /kowalski'))
         }
         return
     }
@@ -1548,15 +1570,15 @@ function kwMost(source, chce) {
     var out = []
     if (chce === null) {
         kwPisz(out, 'Most do Claude: ' + (KW_MOST ? 'WLACZONY' : 'wylaczony'))
-        if (KW_MOST) kwPisz(out, 'Pytania i eksport bazy ida na zewnatrz.')
-        else kwPisz(out, 'Nic nie opuszcza serwera.')
+        if (KW_MOST) kwPisz(out, kwT('Pytania i eksport bazy ida na zewnatrz.'))
+        else kwPisz(out, kwT('Nic nie opuszcza serwera.'))
         kwKoniec(source, out); return 1
     }
     KW_MOST = !!chce
     if (KW_MOST) {
-        kwPisz(out, 'Most wlaczony. Od teraz pytanie i stan bazy ida do Claude.')
+        kwPisz(out, kwT('Most wlaczony. Od teraz pytanie i stan bazy ida do Claude.'))
     } else {
-        kwPisz(out, 'Most wylaczony. Nic nie wychodzi na zewnatrz.')
+        kwPisz(out, kwT('Most wylaczony. Nic nie wychodzi na zewnatrz.'))
     }
     console.info('KOWALSKI | most ' + (KW_MOST ? 'WL' : 'WYL'))
     kwKoniec(source, out); return 1
@@ -1566,7 +1588,7 @@ function kwZapytaj(source, tekst) {
     var out = []
     var kto = null
     try { kto = '' + source.player.getName().getString() } catch (e) { }
-    if (kto === null) { kwPisz(out, 'Pytam tylko dla gracza.'); kwKoniec(source, out); return 1 }
+    if (kto === null) { kwPisz(out, kwT('Pytam tylko dla gracza.')); kwKoniec(source, out); return 1 }
 
     // Easter egg: haslo zamiast pytania przelacza most. Sprawdzane przed
     // wszystkim innym, zeby dzialalo takze przy moscie wylaczonym.
@@ -1578,7 +1600,7 @@ function kwZapytaj(source, tekst) {
         // Zamiast odmowy - szukamy u siebie. Nic nie opuszcza serwera.
         var tr = kwBibliotekaSzukaj(tekst)
         if (tr === null) {
-            kwPisz(out, 'Nie mam tego w zapiskach. Powiedz mi o tym wiecej.')
+            kwPisz(out, kwT('Nie mam tego w zapiskach. Powiedz mi o tym wiecej.'))
             kwKoniec(source, out); return 1
         }
         var gdzie = (tr.tom.slot >= 0) ? ('polka ' + tr.tom.slot) : 'bez miejsca'
@@ -1588,7 +1610,7 @@ function kwZapytaj(source, tekst) {
         for (var li = 0; li < linie.length && li < 3; li++) kwPisz(out, linie[li])
         kwKoniec(source, out); return 1
     }
-    if (KW_PYT_ID !== null) { kwPisz(out, 'Jeszcze mysle nad poprzednim.'); kwKoniec(source, out); return 1 }
+    if (KW_PYT_ID !== null) { kwPisz(out, kwT('Jeszcze mysle nad poprzednim.')); kwKoniec(source, out); return 1 }
 
     var id = '' + kwTeraz()
     try {
@@ -1616,7 +1638,7 @@ function kwZapytaj(source, tekst) {
                 ' minecraft:lectern[facing=' + kier0 + ',has_book=false,powered=false] replace')
         }
     } catch (e) { }
-    kwPisz(out, 'Mysle...')
+    kwPisz(out, kwT('Mysle...'))
     kwKoniec(source, out)
     return 1
 }
@@ -1704,7 +1726,7 @@ function kwSieci(source) {
     var server = source.server
     var lvl = null
     try { lvl = server.overworld() } catch (e) { }
-    if (lvl === null) { kwPisz(out, 'Nie widze swiata.'); kwKoniec(source, out); return 1 }
+    if (lvl === null) { kwPisz(out, kwT('Nie widze swiata.')); kwKoniec(source, out); return 1 }
 
     var cx0 = Math.floor(KW_KOTWICA[0] / 16), cz0 = Math.floor(KW_KOTWICA[2] / 16)
     var zrodlo = lvl.getChunkSource()
@@ -1765,7 +1787,7 @@ function kwSieci(source) {
                 (gl === null ? '' : ' Glowna: ' + gl.ile + ' wezlow, ' + gl.prov + ' providerow.'))
 
     if (zProv === 0) {
-        kwPisz(out, 'Zadna osobna siec nie ma providerow - nic nie ginie poza terminalem.')
+        kwPisz(out, kwT('Zadna osobna siec nie ma providerow - nic nie ginie poza terminalem.'))
     } else {
         kwPisz(out, 'Osobne sieci z providerami: ' + zProv + ' (ich patterny sa niewidoczne z terminala)')
         var pok = 0
@@ -1869,7 +1891,7 @@ function kwListaPokaz(source) {
     var out = []
     var l = kwListaWczytaj()
     var n = kwDlugosc(l.pozycje)
-    if (n === 0) { kwPisz(out, 'Lista pusta.'); kwKoniec(source, out); return 1 }
+    if (n === 0) { kwPisz(out, kwT('Lista pusta.')); kwKoniec(source, out); return 1 }
     kwPisz(out, 'Na liscie ' + n + ':')
     for (var i = 0; i < n && i < 12; i++) {
         var el = kwElement(l.pozycje, i)
@@ -1891,7 +1913,7 @@ function kwListaDodaj(source, tekst) {
         l.pozycje.push({ tekst: '' + tekst, zrodlo: 'gracz' })
         kwListaZapisz(l)
         kwPisz(out, 'Dopisane jako ' + kwDlugosc(l.pozycje) + '.')
-        try { if (kwTablicaOdswiez(source.server)) kwPisz(out, 'Tablica odswiezona.') } catch (e) { }
+        try { if (kwTablicaOdswiez(source.server)) kwPisz(out, kwT('Tablica odswiezona.')) } catch (e) { }
     } catch (e) { kwPisz(out, 'Nie dopisalem: ' + e) }
     kwKoniec(source, out)
     return 1
@@ -1901,7 +1923,7 @@ function kwListaZrobione(source, nr) {
     var out = []
     var l = kwListaWczytaj()
     var n = kwDlugosc(l.pozycje)
-    if (nr < 1 || nr > n) { kwPisz(out, 'Nie ma takiej pozycji.'); kwKoniec(source, out); return 1 }
+    if (nr < 1 || nr > n) { kwPisz(out, kwT('Nie ma takiej pozycji.')); kwKoniec(source, out); return 1 }
     var nowe = []
     var zdjete = null
     for (var i = 0; i < n; i++) {
@@ -1937,11 +1959,11 @@ function kwListaClipboard(source) {
     var out = []
     var nick = null
     try { nick = '' + source.player.getName().getString() } catch (e) { }
-    if (nick === null) { kwPisz(out, 'Tylko z gry.'); kwKoniec(source, out); return 1 }
+    if (nick === null) { kwPisz(out, kwT('Tylko z gry.')); kwKoniec(source, out); return 1 }
 
     var l = kwListaWczytaj()
     var n = kwDlugosc(l.pozycje)
-    if (n === 0) { kwPisz(out, 'Lista pusta, nie ma co pisac.'); kwKoniec(source, out); return 1 }
+    if (n === 0) { kwPisz(out, kwT('Lista pusta, nie ma co pisac.')); kwKoniec(source, out); return 1 }
 
     var d = kwListaSnbt(l)
     kwKomenda(source.server,
@@ -1959,7 +1981,7 @@ function kwListaTablica(source, bp) {
     try { kwListaZapisz(l) } catch (e) { kwPisz(out, 'Nie zapisalem miejsca: ' + e); kwKoniec(source, out); return 1 }
     kwPisz(out, 'Tablica: x' + bp.getX() + ' z' + bp.getZ() + ' y' + bp.getY())
     try {
-        if (kwTablicaOdswiez(source.server)) kwPisz(out, 'Napisane.')
+        if (kwTablicaOdswiez(source.server)) kwPisz(out, kwT('Napisane.'))
     } catch (e) { kwPisz(out, 'Nie napisalem: ' + e) }
     kwKoniec(source, out)
     return 1
@@ -2106,9 +2128,9 @@ function kwPamietnik(source) {
     kwPisz(out, 'Tom ' + st.tom + ': ' + st.rozdzialy.length + ' rozdzialow, ' +
                 z.stron + ' z 50 stron (' + z.proc + '%)')
     if (st.biblioteka === null || st.biblioteka === undefined) {
-        kwPisz(out, 'Nie mam gdzie odkladac tomow.')
+        kwPisz(out, kwT('Nie mam gdzie odkladac tomow.'))
     } else if (z.proc >= 80) {
-        kwPisz(out, 'Zblizam sie do konca. Zamknij tom albo zrobie to sam.')
+        kwPisz(out, kwT('Zblizam sie do konca. Zamknij tom albo zrobie to sam.'))
     }
     kwKoniec(source, out)
     return 1
@@ -2263,7 +2285,7 @@ function kwTomNazwa(source, nowy) {
     var out = []
     var st = kwKsiegaStan()
     var byl = st.naPulpicie
-    if (!byl) { kwPisz(out, 'Na pulpicie nie ma zadnego tomu.'); kwKoniec(source, out); return 1 }
+    if (!byl) { kwPisz(out, kwT('Na pulpicie nie ma zadnego tomu.')); kwKoniec(source, out); return 1 }
 
     var tomy = kwArchiwumStan()
     var i = -1
@@ -2293,7 +2315,7 @@ function kwPolka(source) {
     var st = kwKsiegaStan()
     var bib = st.biblioteka
     if (bib === null || bib === undefined) {
-        kwPisz(out, 'Nie wiem, gdzie jest polka. /kowalski biblioteka <x y z>')
+        kwPisz(out, kwT('Nie wiem, gdzie jest polka. /kowalski biblioteka <x y z>'))
         kwKoniec(source, out); return 1
     }
     var x = kwPole(bib, 'x'), y = kwPole(bib, 'y'), z = kwPole(bib, 'z')
@@ -2341,7 +2363,7 @@ function kwPolka(source) {
 function kwTomy(source) {
     var out = []
     var tomy = kwArchiwumStan()
-    if (tomy.length === 0) { kwPisz(out, 'Nie mam jeszcze zadnego tomu.'); kwKoniec(source, out); return 1 }
+    if (tomy.length === 0) { kwPisz(out, kwT('Nie mam jeszcze zadnego tomu.')); kwKoniec(source, out); return 1 }
     var st = kwKsiegaStan()
     kwPisz(out, 'Tomow: ' + tomy.length)
     for (var i = 0; i < tomy.length && i < 12; i++) {
@@ -2538,7 +2560,7 @@ function kwKsiazki(source) {
     var out = []
     var gracz = null
     try { gracz = source.player } catch (e) { }
-    if (gracz === null) { kwPisz(out, 'Tylko z gry.'); kwKoniec(source, out); return 1 }
+    if (gracz === null) { kwPisz(out, kwT('Tylko z gry.')); kwKoniec(source, out); return 1 }
     var lvl = source.server.overworld()
     var x0 = Math.floor(gracz.x), y0 = Math.floor(gracz.y), z0 = Math.floor(gracz.z)
     var R = KW_POLKI_ZASIEG
@@ -2607,9 +2629,9 @@ function kwTom(source, temat) {
         if (m) return kwTomNazwa(source, m[1])
     }
     var st = kwKsiegaStan()
-    if (st.rozdzialy.length === 0) { kwPisz(out, 'Pusty tom, nie ma co zamykac.'); kwKoniec(source, out); return 1 }
+    if (st.rozdzialy.length === 0) { kwPisz(out, kwT('Pusty tom, nie ma co zamykac.')); kwKoniec(source, out); return 1 }
     if (st.biblioteka === null || st.biblioteka === undefined) {
-        kwPisz(out, 'Nie wiem, gdzie odlozyc. Najpierw /kowalski biblioteka <x y z>')
+        kwPisz(out, kwT('Nie wiem, gdzie odlozyc. Najpierw /kowalski biblioteka <x y z>'))
         kwKoniec(source, out); return 1
     }
     var x = kwPole(st.biblioteka, 'x'), y = kwPole(st.biblioteka, 'y'), z = kwPole(st.biblioteka, 'z')
@@ -2617,7 +2639,7 @@ function kwTom(source, temat) {
         ? ('Zapiski, tom ' + st.tom) : ('Zapiski: ' + temat)
     var snbt = kwKsiazkaSnbt(kwKsiegaStrony(st.rozdzialy), tytul)
     var slot = kwWolnySlot(source.server.overworld(), x, y, z)
-    if (slot < 0) { kwPisz(out, 'Polka pelna - zrob miejsce albo wskaz inna.'); kwKoniec(source, out); return 1 }
+    if (slot < 0) { kwPisz(out, kwT('Polka pelna - zrob miejsce albo wskaz inna.')); kwKoniec(source, out); return 1 }
     kwKomenda(source.server, 'item replace block ' + x + ' ' + y + ' ' + z +
         ' container.' + slot + ' with written_book' + snbt + ' 1')
     kwArchiwumDopisz(tytul, x + '/' + z + ' y' + y, slot, st.rozdzialy)
@@ -2626,8 +2648,8 @@ function kwTom(source, temat) {
     st.slot = slot + 1
     st.rozdzialy = []
     try { kwKsiegaZapisz(st) } catch (e) { kwPisz(out, 'Ale nie wyczyscilem: ' + e) }
-    try { if (kwSpisOdswiez(source.server)) kwPisz(out, 'Spis poprawiony.') } catch (e) { }
-    kwPisz(out, 'Zaczynam nowy.')
+    try { if (kwSpisOdswiez(source.server)) kwPisz(out, kwT('Spis poprawiony.')) } catch (e) { }
+    kwPisz(out, kwT('Zaczynam nowy.'))
     kwKoniec(source, out)
     return 1
 }
@@ -2703,7 +2725,7 @@ function kwKsiazka(source) {
     var out = []
     var nick = null
     try { nick = '' + source.player.getName().getString() } catch (e) { }
-    if (nick === null) { kwPisz(out, 'Tylko z gry.'); kwKoniec(source, out); return 1 }
+    if (nick === null) { kwPisz(out, kwT('Tylko z gry.')); kwKoniec(source, out); return 1 }
     if (KW_PYT_PELNA === null) {
         var o = null
         try { o = JsonIO.read(KW_PLIK_ODP) } catch (e) { }
@@ -2712,7 +2734,7 @@ function kwKsiazka(source) {
         if (pel !== null) KW_PYT_PELNA = '' + pel
     }
     if (KW_PYT_PELNA === null || KW_PYT_PELNA.length === 0) {
-        kwPisz(out, 'Nie mam czego zapisac.'); kwKoniec(source, out); return 1
+        kwPisz(out, kwT('Nie mam czego zapisac.')); kwKoniec(source, out); return 1
     }
 
     var strony = kwStrony(KW_PYT_PELNA)
@@ -2732,11 +2754,11 @@ function kwTabletDaj(source) {
     var out = []
     var nick = null
     try { nick = '' + source.player.getName().getString() } catch (e) { }
-    if (nick === null) { kwPisz(out, 'Tylko z gry.'); kwKoniec(source, out); return 1 }
+    if (nick === null) { kwPisz(out, kwT('Tylko z gry.')); kwKoniec(source, out); return 1 }
     kwKomenda(source.server, 'give ' + nick + ' ' + KW_TABLET_ID +
         '{' + KW_TABLET_ZNACZNIK + ':1b,display:{Name:\'{"text":"Tablet Kowalskiego",' +
         '"color":"aqua","italic":false}\'},HideFlags:127} 1')
-    kwPisz(out, 'Masz. Prawy klik - raport.')
+    kwPisz(out, kwT('Masz. Prawy klik - raport.'))
     kwKoniec(source, out)
     return 1
 }
@@ -2773,7 +2795,7 @@ function kwTabletDodaj(source, tresc) {
     var out = []
     var t = '' + tresc
     var i = t.indexOf('|')
-    if (i < 0) { kwPisz(out, 'Format: <opis> | <komenda>'); kwKoniec(source, out); return 1 }
+    if (i < 0) { kwPisz(out, kwT('Format: <opis> | <komenda>')); kwKoniec(source, out); return 1 }
     var opis = t.substring(0, i).trim(), kom = t.substring(i + 1).trim()
     if (kom.charAt(0) !== '/') kom = '/' + kom
 
@@ -2876,12 +2898,12 @@ function kwNbt(source) {
     var out = []
     var it = null
     try { it = source.player.getMainHandItem() } catch (e) { }
-    if (it === null || it === undefined) { kwPisz(out, 'Nic nie trzymasz.'); kwKoniec(source, out); return 1 }
+    if (it === null || it === undefined) { kwPisz(out, kwT('Nic nie trzymasz.')); kwKoniec(source, out); return 1 }
     var id = '?', tag = null
     try { id = '' + it.kjs$getId() } catch (e) { try { id = '' + it.getItem() } catch (e2) { } }
     try { tag = it.getTag() } catch (e) { }
     kwPisz(out, 'Przedmiot: ' + id)
-    if (tag === null || tag === undefined) { kwPisz(out, 'Bez NBT.'); kwKoniec(source, out); return 1 }
+    if (tag === null || tag === undefined) { kwPisz(out, kwT('Bez NBT.')); kwKoniec(source, out); return 1 }
     var txt = '' + tag
     kwPisz(out, 'NBT ma ' + txt.length + ' znakow - cale leci do logu.')
     console.info('KOWALSKI NBT | ' + id)
@@ -2897,11 +2919,11 @@ function kwLimit(source) {
     var o = null
     try { o = JsonIO.read('config/kowalski/limit.json') } catch (e) { }
     if (o === null || o === undefined) {
-        kwPisz(out, 'Nie pytalem dzis o nic.')
+        kwPisz(out, kwT('Nie pytalem dzis o nic.'))
     } else {
         var u = kwPole(o, 'uzyte'), l = kwPole(o, 'limit'), d = kwPole(o, 'dzien')
         kwPisz(out, 'Pytan dzis: ' + u + ' z ' + l + '  (' + d + ')')
-        if ((l - u) <= 3) kwPisz(out, 'Zostalo niewiele.')
+        if ((l - u) <= 3) kwPisz(out, kwT('Zostalo niewiele.'))
     }
     kwKoniec(source, out)
     return 1
@@ -2913,9 +2935,9 @@ function kwSzept(source, wl) {
     try { kto = '' + source.player.getName().getString() } catch (e) { }
     if (wl === null) wl = (KW_SZEPT === null)
     if (wl) {
-        if (kto === null) { kwPisz(out, 'Szept dziala tylko z gry.'); kwKoniec(source, out); return 1 }
+        if (kto === null) { kwPisz(out, kwT('Szept dziala tylko z gry.')); kwKoniec(source, out); return 1 }
         KW_SZEPT = kto
-        kwPisz(out, 'Szept wlaczony. Raporty ida tylko do ciebie.')
+        kwPisz(out, kwT('Szept wlaczony. Raporty ida tylko do ciebie.'))
     } else {
         KW_SZEPT = null
         kwPisz(out, 'Szept wylaczony. Raporty jak dotad' + (KW_TYLKO_OPOM ? ' (OP-owie).' : '.'))
@@ -2928,10 +2950,10 @@ function kwZasadyPokaz(source) {
     var out = []
     var lista = kwZasady()
     if (lista === null) {
-        kwPisz(out, 'Nie siegam do pliku wiedzy.')
+        kwPisz(out, kwT('Nie siegam do pliku wiedzy.'))
         if (KW_BLAD_WIEDZY !== null) kwPisz(out, KW_BLAD_WIEDZY)
     } else if (lista.length === 0) {
-        kwPisz(out, 'Nie mam zadnej zasady.')
+        kwPisz(out, kwT('Nie mam zadnej zasady.'))
     } else {
         kwPisz(out, 'Mam ' + lista.length + ' zasad:')
         for (var i = 0; i < lista.length; i++) kwPisz(out, '  ' + (i + 1) + '. ' + lista[i])
@@ -2943,9 +2965,9 @@ function kwZasadyPokaz(source) {
 function kwZasadaDodaj(source, tresc) {
     var out = []
     tresc = ('' + tresc).trim()
-    if (tresc.length === 0) { kwPisz(out, 'Pusta zasada niczego nie wnosi.'); kwKoniec(source, out); return 1 }
+    if (tresc.length === 0) { kwPisz(out, kwT('Pusta zasada niczego nie wnosi.')); kwKoniec(source, out); return 1 }
 
-    kwPisz(out, 'Kolejna?')
+    kwPisz(out, kwT('Kolejna?'))
     kwKoniec(source, out)
 
     var w = kwWczytaj()

@@ -74,6 +74,24 @@ over a folder of notes, and writes the answer back. Two things worth knowing:
 The API credentials live here, on the server, in the watcher process. They are
 never in the client mod and never in the script.
 
+## Language
+
+Kowalski speaks Polish out of the box. An English translation ships in
+`config/jezyk/en.json` — copy it to `<instance>/config/kowalski/jezyk.json`
+and `/reload`.
+
+The translation key is the Polish string itself, so the code stays readable
+and an untranslated line simply stays Polish instead of going blank:
+
+    kwPisz(out, kwT('Pytam tylko dla gracza.'))
+
+76 of Kowalski's chat lines go through `kwT()` so far. The ones that build a
+sentence from variables are still Polish in the code; they are being moved
+across in batches, using `{0}`, `{1}` placeholders.
+
+To add a language, copy `config/jezyk/pl.json` (keys mapped to themselves),
+translate the values, and drop it in as `jezyk.json`.
+
 ## Running your own
 
 See [SETUP.md](SETUP.md). The script works on its own; the exporter and the
