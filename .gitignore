@@ -1,0 +1,14 @@
+# sekrety i dane prywatne - nigdy do repo
+klucz.json
+.rcon_env
+tools/.rcon_env
+*.log
+.ostatnie*
+rozmowy/
+stan/
+licznik-*.txt
+
+# smieci budowania
+build/
+.gradle/
+node_modules/

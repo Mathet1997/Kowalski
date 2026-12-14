@@ -8,48 +8,14 @@ It lives on the server only — players install nothing. This repo exists for tw
 reasons: so the people playing here can read what it does before agreeing to it,
 and so anyone else can run their own Kowalski. See [SETUP.md](SETUP.md).
 
-Companion client mod: [kowalski-tablet](https://github.com/Mathet1997/kowalski-tablet) — optional, and has
+Companion client mod: [kowalski-tablet](../kowalski-tablet) — optional, and has
 its own README.
-
-## What he actually does
-
-Kowalski is not a chatbot bolted onto a server. He keeps notes, and the notes
-are physical objects in the world.
-
-**He writes a diary.** A lectern somewhere on your island holds a written book.
-Every question he answers becomes a chapter, in order. When a book fills up he
-starts volume two under the same title.
-
-**He keeps a library.** Volumes are grouped by subject — "europium and fusion",
-"base layout", "AE2 subnets" — and live on a bookshelf. Ask him about something
-and he physically swaps books: the old volume goes back in its slot, the
-relevant one comes out and lands on the lectern. The empty slot shows you what
-he's reading.
-
-**He reads the factory.** An exporter walks every block entity and writes
-`stan.json`: machines and their recipe status, hatches, tanks, AE2 networks,
-patterns, quest progress. He answers from that file rather than guessing — and
-he knows the difference between "you have none in storage" and "there's no
-pattern for it anywhere", which are not the same sentence.
-
-**He keeps a to-do list.** Things worth doing end up on a Create clipboard
-hanging on your wall, as shorthand rather than sentences.
-
-A few of the commands:
-
-    /kowalski pokaz            what the factory is doing right now
-    /kowalski sieci            find AE2 subnets and what's stranded in them
-    /kowalski pamietnik        the diary
-    /kowalski tomy             list the volumes he's written
-    /kowalski zapamietaj       remember a place by name
-    /kowalski zapytaj <...>    ask a real question (needs the bridge on)
-    /kowalski most             bridge state - off by default
 
 ## The short version
 
 - **It does not read chat.** Not one chat hook in the whole script.
-- **It only answers commands you type**, and the ones that matter are limited
-  to a single player name.
+- **It only answers commands you type**, and the personal ones are limited to
+  the names listed in `config/kowalski/dostep.json`.
 - **The bridge to Claude is off by default.** Until someone turns it on, nothing
   leaves the server at all.
 - **When it is on, the factory export goes to Anthropic.** That part is real and
@@ -68,7 +34,8 @@ A few of the commands:
 
 ## What leaves the server, and when
 
-Only after someone runs `/kowalski most wl`, and only when a question is asked.
+Only after someone deliberately switches the bridge on, and only when a
+question is asked.
 
 What goes out:
 
@@ -84,9 +51,16 @@ The export describes a base several people built. That is a shared thing, so the
 switch is off until someone decides otherwise, and every flip is written to the
 server log as `KOWALSKI | most WL` / `WYL`.
 
-    /kowalski most        # current state
-    /kowalski most wl     # enable, deliberately
-    /kowalski most wyl    # disable
+There is no `/kowalski most` command, on purpose. Minecraft sends the whole
+command tree to every connected client, so a visible node would announce the
+bridge to everyone. Instead the switch is a passphrase typed as the body of a
+question:
+
+    /kowalski zapytaj <passphrase>
+
+The passphrase lives in `config/kowalski/klucz.json`, which is gitignored —
+see `config/klucz.example.json`. Change the file, no code edit, no restart.
+Every flip is written to the server log as `KOWALSKI | most WL` or `WYL`.
 
 ## The watcher
 

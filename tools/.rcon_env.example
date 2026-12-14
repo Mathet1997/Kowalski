@@ -1,0 +1,19 @@
+# Szablon. Skopiuj obok export_watch.sh jako .rcon_env i uzupelnij haslo.
+#
+#     cp .rcon_env.example .rcon_env
+#     chmod 600 .rcon_env
+#     chown amp:amp .rcon_env
+#
+# Nowe haslo:  openssl rand -base64 24
+#
+# To samo haslo musi trafic do rcon.password w server.properties,
+# razem z enable-rcon=true. Po zmianie restart serwera.
+#
+# Port 25575 zostaje na localhoscie. NIE dodawaj go do tunelu playit.gg -
+# RCON nie ma limitu prob logowania.
+#
+# .rcon_env nie moze trafic do repo. Dopisz go do .gitignore.
+
+RCON_HOST=127.0.0.1
+RCON_PORT=25575
+RCON_PASS=TUTAJ_WKLEJ_NOWE_HASLO
